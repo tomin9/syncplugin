@@ -173,7 +173,8 @@ function ghps_render_settings_page() {
             </table>
 
             <p><button type="button" id="ghps-add-row" class="button">+ Pridať repozitár</button></p>
-            <p><button type="submit" class="button button-primary">Uložiť nastavenia</button></p>
+            <p><button type="submit" class="button button-primary">Uložiť nastavenia</button>
+                <span id="ghps-unsaved" style="display:none;margin-left:8px;color:#a00">Riadok odstránený – nezabudni kliknúť na „Uložiť nastavenia“.</span></p>
         </form>
 
         <template id="ghps-row-template">
@@ -194,11 +195,18 @@ function ghps_render_settings_page() {
             tbody.appendChild(wrapper.firstElementChild);
         });
 
+        // Klik môže trafiť ikonu koša (span vo vnútri tlačidla), nie samotné
+        // tlačidlo – preto hľadáme najbližšie tlačidlo cez closest().
         tbody.addEventListener('click', function(e){
-            if (e.target && e.target.classList.contains('ghps-remove-row')) {
-                e.preventDefault();
-                e.target.closest('tr').remove();
-            }
+            var btn = e.target && e.target.closest ? e.target.closest('.ghps-remove-row') : null;
+            if (!btn) return;
+            e.preventDefault();
+            var row = btn.closest('tr');
+            var input = row.querySelector('input[name$="[repo]"]');
+            var name = input && input.value ? input.value : 'tento riadok';
+            if (!confirm('Odstrániť „' + name + '“ zo sledovaných repozitárov? Zmena sa prejaví po kliknutí na „Uložiť nastavenia“. (Samotný plugin ostane nainštalovaný.)')) return;
+            row.remove();
+            document.getElementById('ghps-unsaved').style.display = '';
         });
     })();
     </script>
