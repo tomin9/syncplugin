@@ -212,6 +212,9 @@ function ghps_render_settings_page() {
         #ghps-repo-table [hidden] { display: none !important; }
         #ghps-repo-table > tbody.ghps-repo > tr > td { vertical-align: middle; }
         #ghps-repo-table > tbody.ghps-repo + tbody.ghps-repo > tr.ghps-view > td { border-top: 1px solid #dcdcde; }
+        #ghps-repo-table .ghps-ok, #ghps-repo-table .ghps-err { width: 20px; height: 20px; font-size: 20px; vertical-align: -5px; margin-right: 2px; }
+        #ghps-repo-table .ghps-ok { color: #00a32a; }
+        #ghps-repo-table .ghps-err { color: #d63638; }
         #ghps-repo-table .ghps-name { font-weight: 600; font-size: 14px; }
         #ghps-repo-table .ghps-actions { text-align: right; white-space: nowrap; }
         #ghps-repo-table .ghps-actions .button {
@@ -347,7 +350,7 @@ function ghps_render_repo_row($repo, $index, $editing = false) {
         <td>
             <?php if ($has_sync): ?>
                 <div>
-                    <?php echo $repo['last_result'] === 'ok' ? '✅' : '⚠️'; ?>
+                    <?php if ($repo['last_result'] === 'ok'): ?><span class="dashicons dashicons-yes ghps-ok" title="Synchronizácia prebehla"></span><?php else: ?><span class="dashicons dashicons-warning ghps-err" title="Synchronizácia zlyhala"></span><?php endif; ?>
                     <?php $ts = strtotime((string) $repo['last_sync']); ?>
                     <?php if ($ts): ?>
                         <strong><?php echo esc_html(date('j.n.Y', $ts)); ?></strong> o <?php echo esc_html(date('G:i:s', $ts)); ?>
