@@ -348,7 +348,8 @@ function ghps_render_repo_row($repo, $index, $editing = false) {
             <?php if ($has_sync): ?>
                 <div>
                     <?php echo $repo['last_result'] === 'ok' ? '✅' : '⚠️'; ?>
-                    <?php echo esc_html($repo['last_sync']); ?>
+                    <?php $ls = explode(' ', (string) $repo['last_sync'], 2); ?>
+                    <strong><?php echo esc_html($ls[0]); ?></strong><?php if (isset($ls[1])): ?> <?php echo esc_html($ls[1]); ?><?php endif; ?>
                 </div>
                 <?php if (!empty($repo['last_message']) && $repo['last_result'] !== 'ok'): ?>
                     <div style="max-width:420px;color:#a00"><?php echo esc_html($repo['last_message']); ?></div>
