@@ -144,8 +144,6 @@ function ghps_render_settings_page() {
             </table>
 
             <p><button type="button" id="ghps-add-row" class="button">+ Pridať repozitár</button></p>
-            <p><button type="submit" class="button button-primary">Uložiť nastavenia</button>
-                <span id="ghps-unsaved" style="display:none;margin-left:8px;color:#a00">Riadok odstránený – nezabudni kliknúť na „Uložiť nastavenia“.</span></p>
         </form>
 
         <h2>Webhook</h2>
@@ -256,9 +254,12 @@ function ghps_render_settings_page() {
                 e.preventDefault();
                 var input = group.querySelector('input[name$="[repo]"]');
                 var name = input && input.value ? input.value : 'tento riadok';
-                if (!confirm('Odstrániť „' + name + '“ zo sledovaných repozitárov? Zmena sa prejaví po kliknutí na „Uložiť nastavenia“. (Samotný plugin ostane nainštalovaný.)')) return;
+                if (!confirm('Odstrániť „' + name + '“ zo sledovaných repozitárov? (Samotný plugin ostane nainštalovaný.)')) return;
+                var isNew = group.classList.contains('is-new');
+                var form = table.closest('form');
                 group.remove();
-                document.getElementById('ghps-unsaved').style.display = '';
+                // Nový (ešte neuložený) riadok len zmizne, uložený sa hneď odstráni aj z nastavení.
+                if (!isNew) form.submit();
             }
         });
     })();
@@ -311,7 +312,7 @@ function ghps_render_repo_row($repo, $index, $editing = false) {
             <?php if (!empty($repo['id'])): ?>
                 <a class="button" href="<?php echo esc_url($sync_admin_url); ?>" title="Synchronizovať teraz" aria-label="Synchronizovať teraz"><span class="dashicons dashicons-update"></span></a>
             <?php endif; ?>
-            <button type="button" class="button ghps-edit-row"<?php echo $editing ? ' hidden' : ''; ?>><span class="dashicons dashicons-edit"></span> Upraviť</button>
+            <button type="button" class="button ghps-edit-row" title="Upraviť" aria-label="Upraviť"<?php echo $editing ? ' hidden' : ''; ?>><span class="dashicons dashicons-edit"></span></button>
         </td>
     </tr>
     <tr class="ghps-edit"<?php echo $editing ? '' : ' hidden'; ?>>
