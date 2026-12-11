@@ -193,7 +193,6 @@ function ghps_render_settings_page() {
         #ghps-repo-table .ghps-fields input[type=text] { width: 100%; }
         #ghps-repo-table .ghps-edit-buttons { margin-top: 14px; display: flex; gap: 8px; align-items: center; }
         #ghps-repo-table .ghps-edit-buttons .ghps-remove-row { margin-left: auto; color: #b32d2e; border-color: #b32d2e; }
-        #ghps-repo-table tbody.ghps-repo.is-editing tr.ghps-view > td { background: #f6f7f7; }
     </style>
     <script>
     (function(){
