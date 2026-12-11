@@ -182,16 +182,24 @@ function ghps_render_settings_page() {
         #ghps-repo-table .ghps-actions .button {
             margin-left: 4px; width: 36px; height: 32px; min-height: 32px; padding: 0;
             display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
-            color: #50575e; border-color: #c3c4c7; background: #f6f7f7;
+            color: #50575e !important; border-color: #c3c4c7 !important; background: #f6f7f7 !important; box-shadow: none !important;
         }
         #ghps-repo-table .ghps-actions .button:hover,
-        #ghps-repo-table .ghps-actions .button:focus { color: #1d2327; border-color: #8c8f94; background: #f0f0f1; }
-        #ghps-repo-table .ghps-actions .dashicons { margin: 0; width: 20px; height: 20px; font-size: 20px; line-height: 20px; }
-        #ghps-repo-table tr.ghps-edit > td { background: #f6f7f7; padding: 16px; border-top: 1px solid #dcdcde; }
-        #ghps-repo-table .ghps-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
-        #ghps-repo-table .ghps-fields label { display: block; font-weight: 600; margin-bottom: 4px; }
-        #ghps-repo-table .ghps-fields input[type=text] { width: 100%; }
-        #ghps-repo-table .ghps-edit-buttons { margin-top: 14px; display: flex; gap: 8px; align-items: center; }
+        #ghps-repo-table .ghps-actions .button:focus { color: #1d2327 !important; border-color: #8c8f94 !important; background: #f0f0f1 !important; }
+        #ghps-repo-table .ghps-actions .dashicons { color: inherit !important; margin: 0; width: 20px; height: 20px; font-size: 20px; line-height: 20px; }
+        #ghps-repo-table tr.ghps-edit > td { background: #f6f7f7; padding: 10px 12px 12px; border-top: 1px solid #dcdcde; }
+        #ghps-repo-table .ghps-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; }
+        #ghps-repo-table .ghps-f { display: flex; flex-direction: column; min-width: 0; }
+        #ghps-repo-table .ghps-f-repo, #ghps-repo-table .ghps-f-path { flex: 2 1 170px; }
+        #ghps-repo-table .ghps-f-slug { flex: 1.5 1 140px; }
+        #ghps-repo-table .ghps-f-branch { flex: 0 1 90px; }
+        #ghps-repo-table .ghps-f label { font-size: 11px; color: #646970; margin: 0 0 2px; line-height: 1.4; }
+        #ghps-repo-table .ghps-f input[type=text] { box-sizing: border-box; width: 100%; margin: 0; min-height: 30px; height: 30px; padding: 0 8px; font-size: 13px; line-height: 28px; }
+        #ghps-repo-table .ghps-f-check { flex: 0 0 auto; height: 30px; display: flex; align-items: center; }
+        #ghps-repo-table .ghps-f-check label { font-size: 13px; color: #1d2327; white-space: nowrap; }
+        #ghps-repo-table .ghps-f-check input { margin: 0 4px 0 0; }
+        #ghps-repo-table .ghps-edit-buttons { flex: 0 0 auto; display: flex; gap: 6px; margin-left: auto; }
+        #ghps-repo-table .ghps-edit-buttons .button { min-height: 30px; height: 30px; line-height: 28px; }
     </style>
     <script>
     (function(){
@@ -325,32 +333,31 @@ function ghps_render_repo_row($repo, $index, $editing = false) {
     <tr class="ghps-edit"<?php echo $editing ? '' : ' hidden'; ?>>
         <td colspan="4">
             <div class="ghps-fields">
-                <div>
-                    <label for="<?php echo esc_attr($fid); ?>repo">Repozitár (owner/repo)</label>
+                <div class="ghps-f ghps-f-repo">
+                    <label for="<?php echo esc_attr($fid); ?>repo">Repozitár</label>
                     <input type="text" id="<?php echo esc_attr($fid); ?>repo" name="<?php echo esc_attr($n); ?>[repo]" value="<?php echo esc_attr($repo['repo']); ?>" placeholder="owner/repo">
                 </div>
-                <div>
+                <div class="ghps-f ghps-f-branch">
                     <label for="<?php echo esc_attr($fid); ?>branch">Vetva</label>
                     <input type="text" id="<?php echo esc_attr($fid); ?>branch" name="<?php echo esc_attr($n); ?>[branch]" value="<?php echo esc_attr($repo['branch'] ?: 'main'); ?>" placeholder="main">
                 </div>
-                <div>
-                    <label for="<?php echo esc_attr($fid); ?>path">Cesta k pluginu v repe</label>
-                    <input type="text" id="<?php echo esc_attr($fid); ?>path" name="<?php echo esc_attr($n); ?>[path]" value="<?php echo esc_attr($repo['path'] ?? ''); ?>" placeholder="(prázdne = koreň repa)">
+                <div class="ghps-f ghps-f-path">
+                    <label for="<?php echo esc_attr($fid); ?>path">Cesta k pluginu</label>
+                    <input type="text" id="<?php echo esc_attr($fid); ?>path" name="<?php echo esc_attr($n); ?>[path]" value="<?php echo esc_attr($repo['path'] ?? ''); ?>" placeholder="prázdne = koreň repa">
                 </div>
-                <div>
-                    <label for="<?php echo esc_attr($fid); ?>slug">Cieľový priečinok (slug)</label>
+                <div class="ghps-f ghps-f-slug">
+                    <label for="<?php echo esc_attr($fid); ?>slug">Priečinok (slug)</label>
                     <input type="text" id="<?php echo esc_attr($fid); ?>slug" name="<?php echo esc_attr($n); ?>[slug]" value="<?php echo esc_attr($repo['slug']); ?>" placeholder="napr. nox-art-festival">
                 </div>
-                <div>
-                    <label><input type="checkbox" name="<?php echo esc_attr($n); ?>[activate]" <?php checked(!empty($repo['activate'])); ?>> Auto-aktivovať</label>
-                    <span class="description">po prvej inštalácii plugin rovno zapne</span>
+                <div class="ghps-f-check">
+                    <label title="Po prvej inštalácii plugin rovno zapne"><input type="checkbox" name="<?php echo esc_attr($n); ?>[activate]" <?php checked(!empty($repo['activate'])); ?>>Auto-aktivovať</label>
+                </div>
+                <div class="ghps-edit-buttons">
+                    <button type="submit" class="button button-primary">Uložiť</button>
+                    <button type="button" class="button ghps-cancel-row">Zrušiť</button>
                 </div>
             </div>
             <input type="hidden" name="<?php echo esc_attr($n); ?>[id]" value="<?php echo esc_attr($repo['id']); ?>">
-            <div class="ghps-edit-buttons">
-                <button type="submit" class="button button-primary">Uložiť</button>
-                <button type="button" class="button ghps-cancel-row">Zrušiť</button>
-            </div>
         </td>
     </tr>
     </tbody>
