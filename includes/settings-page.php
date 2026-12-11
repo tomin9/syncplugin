@@ -147,27 +147,62 @@ function ghps_render_settings_page() {
         </form>
 
         <h2>Webhook</h2>
-        <table class="form-table" role="presentation">
-            <tr>
-                <th scope="row">Webhook URL</th>
-                <td><input type="text" readonly class="regular-text" style="width:520px" value="<?php echo esc_attr(ghps_webhook_url()); ?>" onclick="this.select()"></td>
-            </tr>
-            <tr>
-                <th scope="row">Webhook secret</th>
-                <td>
-                    <input type="text" readonly class="regular-text" style="width:520px" value="<?php echo esc_attr($settings['secret']); ?>" onclick="this.select()">
-                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:inline-block;margin-left:6px">
-                        <?php wp_nonce_field('ghps_regenerate_secret'); ?>
-                        <input type="hidden" name="action" value="ghps_regenerate_secret">
-                        <button type="submit" class="button" onclick="return confirm('Vygenerovať nový secret? Starý prestane fungovať, treba ho zmeniť aj v GitHub webhooku.');">Vygenerovať nový</button>
-                    </form>
-                </td>
-            </tr>
-        </table>
-        <p class="description">
-            V GitHub repozitári choď do <strong>Settings → Webhooks → Add webhook</strong>. Payload URL a Secret vlož z polí vyššie,
-            Content type nastav na <code>application/json</code> a v „Which events would you like to trigger this webhook?“ nechaj len <strong>Just the push event</strong>.
-        </p>
+        <div class="ghps-wh">
+            <div class="ghps-wh-row">
+                <label class="ghps-wh-label" for="ghps-wh-url">Webhook URL</label>
+                <input type="text" id="ghps-wh-url" readonly value="<?php echo esc_attr(ghps_webhook_url()); ?>" onclick="this.select()">
+                <button type="button" class="button ghps-copy" data-copy="ghps-wh-url" title="Kopírovať" aria-label="Kopírovať"><span class="dashicons dashicons-admin-page"></span></button>
+            </div>
+            <div class="ghps-wh-row">
+                <label class="ghps-wh-label" for="ghps-wh-secret">Secret</label>
+                <input type="text" id="ghps-wh-secret" readonly value="<?php echo esc_attr($settings['secret']); ?>" onclick="this.select()">
+                <button type="button" class="button ghps-copy" data-copy="ghps-wh-secret" title="Kopírovať" aria-label="Kopírovať"><span class="dashicons dashicons-admin-page"></span></button>
+                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                    <?php wp_nonce_field('ghps_regenerate_secret'); ?>
+                    <input type="hidden" name="action" value="ghps_regenerate_secret">
+                    <button type="submit" class="button ghps-regen" title="Vygenerovať nový secret" aria-label="Vygenerovať nový secret" onclick="return confirm('Vygenerovať nový secret? Starý prestane fungovať, treba ho zmeniť aj v GitHub webhooku.');"><span class="dashicons dashicons-randomize"></span></button>
+                </form>
+            </div>
+            <p class="ghps-wh-help">
+                V GitHub repozitári: <strong>Settings → Webhooks → Add webhook</strong>. Payload URL a Secret skopíruj odtiaľto,
+                Content type <code>application/json</code>, udalosti len <strong>Just the push event</strong>.
+            </p>
+        </div>
+        <style>
+            .ghps-wh { background: #fff; border: 1px solid #c3c4c7; padding: 4px 12px 10px; max-width: 760px; }
+            .ghps-wh-row { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid #f0f0f1; }
+            .ghps-wh-row form { margin: 0; display: flex; }
+            .ghps-wh-label { flex: 0 0 100px; font-weight: 600; color: #1d2327; }
+            .ghps-wh-row input[type=text] { flex: 1 1 auto; min-width: 0; box-sizing: border-box; margin: 0; height: 30px; min-height: 30px; padding: 0 8px; font-size: 13px; font-family: Menlo, Consolas, monospace; color: #50575e; background: #f6f7f7; border-color: #dcdcde; }
+            .ghps-wh-row input[type=text]:focus { border-color: #50575e !important; box-shadow: 0 0 0 1px #50575e !important; outline: none !important; }
+            .ghps-wh .button.ghps-copy, .ghps-wh .button.ghps-regen {
+                width: 36px; height: 30px; min-height: 30px; padding: 0; flex: 0 0 auto;
+                display: inline-flex; align-items: center; justify-content: center;
+                color: #50575e !important; border-color: #c3c4c7 !important; background: #f6f7f7 !important; box-shadow: none !important;
+            }
+            .ghps-wh .button.ghps-copy:hover, .ghps-wh .button.ghps-regen:hover,
+            .ghps-wh .button.ghps-copy:focus, .ghps-wh .button.ghps-regen:focus { color: #1d2327 !important; border-color: #8c8f94 !important; background: #f0f0f1 !important; }
+            .ghps-wh .button .dashicons { color: inherit !important; margin: 0; width: 18px; height: 18px; font-size: 18px; line-height: 18px; }
+            .ghps-wh .ghps-copy.is-copied { color: #00a32a !important; }
+            .ghps-wh-help { margin: 8px 0 0; font-size: 12px; color: #646970; }
+            .ghps-wh-help code { font-size: 11px; background: #f0f0f1; padding: 1px 4px; }
+        </style>
+        <script>
+        document.querySelectorAll('.ghps-copy').forEach(function(btn){
+            btn.addEventListener('click', function(){
+                var input = document.getElementById(btn.getAttribute('data-copy'));
+                if (!input) return;
+                var done = function(){
+                    var icon = btn.querySelector('.dashicons');
+                    btn.classList.add('is-copied'); icon.className = 'dashicons dashicons-yes';
+                    setTimeout(function(){ btn.classList.remove('is-copied'); icon.className = 'dashicons dashicons-admin-page'; }, 1500);
+                };
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(input.value).then(done, function(){ input.select(); document.execCommand('copy'); done(); });
+                } else { input.select(); document.execCommand('copy'); done(); }
+            });
+        });
+        </script>
 
         <template id="ghps-row-template">
             <?php ghps_render_repo_row(['id' => '', 'repo' => '', 'branch' => 'main', 'path' => '', 'slug' => '', 'activate' => true], '__INDEX__', true); ?>
