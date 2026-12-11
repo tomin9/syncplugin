@@ -187,7 +187,7 @@ function ghps_render_settings_page() {
         #ghps-repo-table .ghps-actions .button:hover,
         #ghps-repo-table .ghps-actions .button:focus { color: #1d2327; border-color: #8c8f94; background: #f0f0f1; }
         #ghps-repo-table .ghps-actions .dashicons { margin: 0; width: 20px; height: 20px; font-size: 20px; line-height: 20px; }
-        #ghps-repo-table tr.ghps-edit > td { background: #f6f7f7; padding: 16px; }
+        #ghps-repo-table tr.ghps-edit > td { background: #f6f7f7; padding: 16px; border-top: 1px solid #dcdcde; }
         #ghps-repo-table .ghps-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
         #ghps-repo-table .ghps-fields label { display: block; font-weight: 600; margin-bottom: 4px; }
         #ghps-repo-table .ghps-fields input[type=text] { width: 100%; }
