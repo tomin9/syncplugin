@@ -353,7 +353,7 @@ function ghps_render_repo_row($repo, $index, $editing = false) {
                     <?php if ($repo['last_result'] === 'ok'): ?><span class="dashicons dashicons-yes ghps-ok" title="Synchronizácia prebehla"></span><?php else: ?><span class="dashicons dashicons-warning ghps-err" title="Synchronizácia zlyhala"></span><?php endif; ?>
                     <?php $ts = strtotime((string) $repo['last_sync']); ?>
                     <?php if ($ts): ?>
-                        <strong><?php echo esc_html(date('j.n.Y', $ts)); ?></strong> o <?php echo esc_html(date('G:i:s', $ts)); ?>
+                        <strong><?php echo esc_html(date('j.n.Y', $ts)); ?></strong> o <?php echo esc_html(date('G:i', $ts)); ?>
                     <?php else: ?>
                         <?php echo esc_html($repo['last_sync']); ?>
                     <?php endif; ?>
