@@ -195,6 +195,8 @@ function ghps_render_settings_page() {
         #ghps-repo-table .ghps-f-branch { flex: 0 1 90px; }
         #ghps-repo-table .ghps-f label { font-size: 11px; color: #646970; margin: 0 0 2px; line-height: 1.4; }
         #ghps-repo-table .ghps-f input[type=text] { box-sizing: border-box; width: 100%; margin: 0; min-height: 30px; height: 30px; padding: 0 8px; font-size: 13px; line-height: 28px; }
+        #ghps-repo-table .ghps-f input[type=text]:focus { border-color: #50575e !important; box-shadow: 0 0 0 1px #50575e !important; outline: none !important; }
+        #ghps-repo-table .ghps-f-check input:focus { border-color: #50575e !important; box-shadow: 0 0 0 1px #50575e !important; outline: none !important; }
         #ghps-repo-table .ghps-f-check { flex: 0 0 auto; height: 30px; display: flex; align-items: center; }
         #ghps-repo-table .ghps-f-check label { font-size: 13px; color: #1d2327; white-space: nowrap; }
         #ghps-repo-table .ghps-f-check input { margin: 0 4px 0 0; }
