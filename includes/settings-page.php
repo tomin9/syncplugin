@@ -118,35 +118,11 @@ function ghps_render_settings_page() {
     ?>
     <div class="wrap">
         <h1>GitHub Plugin Sync</h1>
-        <p>Pridaš verejné GitHub repozitáre, ktoré sa majú automaticky nainštalovať/aktualizovať ako WordPress pluginy. Pri každom pushi na sledovanú vetvu pošle GitHub webhook signál a plugin sa okamžite stiahne z GitHubu a nahradí súčasnú verziu.</p>
 
         <?php if ($notice === 'saved'): ?><div class="notice notice-success is-dismissible"><p>Nastavenia uložené.</p></div><?php endif; ?>
         <?php if ($notice === 'secret'): ?><div class="notice notice-success is-dismissible"><p>Webhook secret bol vygenerovaný nanovo – nezabudni ho aktualizovať aj v nastaveniach GitHub webhooku.</p></div><?php endif; ?>
         <?php if ($notice === 'synced'): ?><div class="notice notice-success is-dismissible"><p>Synchronizácia prebehla.</p></div><?php endif; ?>
         <?php if ($notice === 'sync_error'): ?><div class="notice notice-error is-dismissible"><p>Synchronizácia zlyhala – pozri stĺpec „Stav“ pri repozitári.</p></div><?php endif; ?>
-
-        <h2>Webhook</h2>
-        <table class="form-table" role="presentation">
-            <tr>
-                <th scope="row">Webhook URL</th>
-                <td><input type="text" readonly class="regular-text" style="width:520px" value="<?php echo esc_attr(ghps_webhook_url()); ?>" onclick="this.select()"></td>
-            </tr>
-            <tr>
-                <th scope="row">Webhook secret</th>
-                <td>
-                    <input type="text" readonly class="regular-text" style="width:520px" value="<?php echo esc_attr($settings['secret']); ?>" onclick="this.select()">
-                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:inline-block;margin-left:6px">
-                        <?php wp_nonce_field('ghps_regenerate_secret'); ?>
-                        <input type="hidden" name="action" value="ghps_regenerate_secret">
-                        <button type="submit" class="button" onclick="return confirm('Vygenerovať nový secret? Starý prestane fungovať, treba ho zmeniť aj v GitHub webhooku.');">Vygenerovať nový</button>
-                    </form>
-                </td>
-            </tr>
-        </table>
-        <p class="description">
-            V GitHub repozitári choď do <strong>Settings → Webhooks → Add webhook</strong>. Payload URL a Secret vlož z polí vyššie,
-            Content type nastav na <code>application/json</code> a v „Which events would you like to trigger this webhook?“ nechaj len <strong>Just the push event</strong>.
-        </p>
 
         <h2>Sledované repozitáre</h2>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
@@ -171,6 +147,29 @@ function ghps_render_settings_page() {
             <p><button type="submit" class="button button-primary">Uložiť nastavenia</button>
                 <span id="ghps-unsaved" style="display:none;margin-left:8px;color:#a00">Riadok odstránený – nezabudni kliknúť na „Uložiť nastavenia“.</span></p>
         </form>
+
+        <h2>Webhook</h2>
+        <table class="form-table" role="presentation">
+            <tr>
+                <th scope="row">Webhook URL</th>
+                <td><input type="text" readonly class="regular-text" style="width:520px" value="<?php echo esc_attr(ghps_webhook_url()); ?>" onclick="this.select()"></td>
+            </tr>
+            <tr>
+                <th scope="row">Webhook secret</th>
+                <td>
+                    <input type="text" readonly class="regular-text" style="width:520px" value="<?php echo esc_attr($settings['secret']); ?>" onclick="this.select()">
+                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:inline-block;margin-left:6px">
+                        <?php wp_nonce_field('ghps_regenerate_secret'); ?>
+                        <input type="hidden" name="action" value="ghps_regenerate_secret">
+                        <button type="submit" class="button" onclick="return confirm('Vygenerovať nový secret? Starý prestane fungovať, treba ho zmeniť aj v GitHub webhooku.');">Vygenerovať nový</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+        <p class="description">
+            V GitHub repozitári choď do <strong>Settings → Webhooks → Add webhook</strong>. Payload URL a Secret vlož z polí vyššie,
+            Content type nastav na <code>application/json</code> a v „Which events would you like to trigger this webhook?“ nechaj len <strong>Just the push event</strong>.
+        </p>
 
         <template id="ghps-row-template">
             <?php ghps_render_repo_row(['id' => '', 'repo' => '', 'branch' => 'main', 'path' => '', 'slug' => '', 'activate' => true], '__INDEX__', true); ?>
