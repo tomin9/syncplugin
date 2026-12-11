@@ -11,7 +11,9 @@ stiahne a nainštaluje/aktualizuje priamo na živom webe.
 1. Skopíruj priečinok `github-plugin-sync` do `wp-content/plugins/`.
 2. Aktivuj plugin – hneď pri aktivácii sa vygeneruje náhodný **webhook secret**.
 3. Choď do **ľavé menu → Sync plug**.
-4. Pridaj repozitár:
+4. Pridaj repozitár (tlačidlo „+ Pridať repozitár“ otvorí nový riadok rovno
+   na úpravu; uložené repozitáre ukazujú len názov, verziu pluginu a posledný
+   sync – polia nižšie sa otvoria tlačidlom „Upraviť“):
    - **Repozitár** – `owner/repo`, napr. `tomin9/nox-art`.
    - **Vetva** – ktorú vetvu sledovať (napr. `main`).
    - **Cesta k pluginu v repe** – ak plugin nie je v koreni repozitára, ale

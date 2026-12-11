@@ -153,23 +153,18 @@ function ghps_render_settings_page() {
             <?php wp_nonce_field('ghps_save_settings'); ?>
             <input type="hidden" name="action" value="ghps_save_settings">
 
-            <table class="widefat striped" id="ghps-repo-table">
+            <table class="widefat" id="ghps-repo-table">
                 <thead>
                     <tr>
-                        <th>Repozitár (owner/repo)</th>
-                        <th>Vetva</th>
-                        <th>Cesta k pluginu v repe</th>
-                        <th>Cieľový priečinok (slug)</th>
-                        <th>Auto-aktivovať</th>
+                        <th>Repozitár</th>
+                        <th>Verzia pluginu</th>
                         <th>Posledný sync</th>
                         <th></th>
                     </tr>
                 </thead>
-                <tbody>
-                    <?php foreach ($repos as $i => $repo): ?>
-                        <?php ghps_render_repo_row($repo, $i); ?>
-                    <?php endforeach; ?>
-                </tbody>
+                <?php foreach ($repos as $i => $repo): ?>
+                    <?php ghps_render_repo_row($repo, $i); ?>
+                <?php endforeach; ?>
             </table>
 
             <p><button type="button" id="ghps-add-row" class="button">+ Pridať repozitár</button></p>
@@ -178,74 +173,180 @@ function ghps_render_settings_page() {
         </form>
 
         <template id="ghps-row-template">
-            <?php ghps_render_repo_row(['id' => '', 'repo' => '', 'branch' => 'main', 'path' => '', 'slug' => '', 'activate' => true], '__INDEX__'); ?>
+            <?php ghps_render_repo_row(['id' => '', 'repo' => '', 'branch' => 'main', 'path' => '', 'slug' => '', 'activate' => true], '__INDEX__', true); ?>
         </template>
     </div>
+    <style>
+        #ghps-repo-table [hidden] { display: none !important; }
+        #ghps-repo-table > tbody.ghps-repo > tr > td { vertical-align: middle; }
+        #ghps-repo-table > tbody.ghps-repo + tbody.ghps-repo > tr.ghps-view > td { border-top: 1px solid #dcdcde; }
+        #ghps-repo-table .ghps-name { font-weight: 600; font-size: 14px; }
+        #ghps-repo-table .ghps-actions { text-align: right; white-space: nowrap; }
+        #ghps-repo-table .ghps-actions .button { margin-left: 4px; }
+        #ghps-repo-table .ghps-actions .dashicons { margin-top: 4px; }
+        #ghps-repo-table tr.ghps-edit > td { background: #f6f7f7; padding: 16px; }
+        #ghps-repo-table .ghps-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
+        #ghps-repo-table .ghps-fields label { display: block; font-weight: 600; margin-bottom: 4px; }
+        #ghps-repo-table .ghps-fields input[type=text] { width: 100%; }
+        #ghps-repo-table .ghps-edit-buttons { margin-top: 14px; display: flex; gap: 8px; align-items: center; }
+        #ghps-repo-table .ghps-edit-buttons .ghps-remove-row { margin-left: auto; color: #b32d2e; border-color: #b32d2e; }
+        #ghps-repo-table tbody.ghps-repo.is-editing tr.ghps-view > td { background: #f6f7f7; }
+    </style>
     <script>
     (function(){
-        var tbody = document.querySelector('#ghps-repo-table tbody');
+        var table = document.getElementById('ghps-repo-table');
         var template = document.getElementById('ghps-row-template');
         var addBtn = document.getElementById('ghps-add-row');
         var counter = <?php echo (int) count($repos); ?>;
 
+        function setEditing(group, on) {
+            group.classList.toggle('is-editing', on);
+            group.querySelector('tr.ghps-edit').hidden = !on;
+            var b = group.querySelector('.ghps-edit-row');
+            if (b) b.hidden = on;
+        }
+
+        // Pôvodné hodnoty polí – „Zrušiť“ ich vráti späť.
+        function remember(group) {
+            group.querySelectorAll('tr.ghps-edit input').forEach(function(i){
+                i.dataset.orig = i.type === 'checkbox' ? (i.checked ? '1' : '') : i.value;
+            });
+        }
+        function restore(group) {
+            group.querySelectorAll('tr.ghps-edit input').forEach(function(i){
+                if (i.dataset.orig === undefined) return;
+                if (i.type === 'checkbox') i.checked = i.dataset.orig === '1'; else i.value = i.dataset.orig;
+            });
+        }
+
         addBtn.addEventListener('click', function(){
             var html = template.innerHTML.replace(/__INDEX__/g, counter++);
-            var wrapper = document.createElement('tbody');
+            var wrapper = document.createElement('table');
             wrapper.innerHTML = html;
-            tbody.appendChild(wrapper.firstElementChild);
+            var group = wrapper.querySelector('tbody');
+            table.appendChild(group);
+            var first = group.querySelector('input[name$="[repo]"]');
+            if (first) first.focus();
         });
 
-        // Klik môže trafiť ikonu koša (span vo vnútri tlačidla), nie samotné
+        // Klik môže trafiť ikonu (span vo vnútri tlačidla), nie samotné
         // tlačidlo – preto hľadáme najbližšie tlačidlo cez closest().
-        tbody.addEventListener('click', function(e){
-            var btn = e.target && e.target.closest ? e.target.closest('.ghps-remove-row') : null;
-            if (!btn) return;
-            e.preventDefault();
-            var row = btn.closest('tr');
-            var input = row.querySelector('input[name$="[repo]"]');
-            var name = input && input.value ? input.value : 'tento riadok';
-            if (!confirm('Odstrániť „' + name + '“ zo sledovaných repozitárov? Zmena sa prejaví po kliknutí na „Uložiť nastavenia“. (Samotný plugin ostane nainštalovaný.)')) return;
-            row.remove();
-            document.getElementById('ghps-unsaved').style.display = '';
+        table.addEventListener('click', function(e){
+            var t = e.target && e.target.closest ? e.target : null;
+            if (!t) return;
+            var group = t.closest('tbody.ghps-repo');
+            if (!group) return;
+
+            if (t.closest('.ghps-edit-row')) {
+                e.preventDefault();
+                remember(group);
+                setEditing(group, true);
+                var first = group.querySelector('tr.ghps-edit input[type=text]');
+                if (first) first.focus();
+                return;
+            }
+            if (t.closest('.ghps-cancel-row')) {
+                e.preventDefault();
+                if (group.classList.contains('is-new')) { group.remove(); return; }
+                restore(group);
+                setEditing(group, false);
+                return;
+            }
+            var btn = t.closest('.ghps-remove-row');
+            if (btn) {
+                e.preventDefault();
+                var input = group.querySelector('input[name$="[repo]"]');
+                var name = input && input.value ? input.value : 'tento riadok';
+                if (!confirm('Odstrániť „' + name + '“ zo sledovaných repozitárov? Zmena sa prejaví po kliknutí na „Uložiť nastavenia“. (Samotný plugin ostane nainštalovaný.)')) return;
+                group.remove();
+                document.getElementById('ghps-unsaved').style.display = '';
+            }
         });
     })();
     </script>
     <?php
 }
 
-function ghps_render_repo_row($repo, $index) {
+/**
+ * Jeden sledovaný repozitár = vlastný <tbody> s dvoma riadkami:
+ *  - kompaktný riadok (názov, verzia, posledný sync, tlačidlá Sync a Upraviť),
+ *  - riadok s poliami na úpravu – skrytý, kým sa neklikne „Upraviť“.
+ * Polia sa odosielajú vždy (aj keď sú skryté), takže ukladanie funguje ako doteraz.
+ * Nový repozitár ($editing = true) sa otvorí rovno v úprave.
+ */
+function ghps_render_repo_row($repo, $index, $editing = false) {
     $sync_admin_url = wp_nonce_url(
         add_query_arg(['action' => 'ghps_manual_sync', 'repo_id' => $repo['id']], admin_url('admin-post.php')),
         'ghps_manual_sync'
     );
+    $n = 'ghps_repos[' . $index . ']';
+    $fid = 'ghps-' . $index . '-';
+    $has_sync = !empty($repo['id']) && !empty($repo['last_sync']);
     ?>
-    <tr>
-        <td><input type="text" name="ghps_repos[<?php echo esc_attr($index); ?>][repo]" value="<?php echo esc_attr($repo['repo']); ?>" placeholder="owner/repo" style="width:160px;max-width:100%"></td>
-        <td><input type="text" name="ghps_repos[<?php echo esc_attr($index); ?>][branch]" value="<?php echo esc_attr($repo['branch'] ?: 'main'); ?>" placeholder="main" style="width:100px"></td>
-        <td><input type="text" name="ghps_repos[<?php echo esc_attr($index); ?>][path]" value="<?php echo esc_attr($repo['path'] ?? ''); ?>" placeholder="(prázdne = koreň repa)" style="width:210px;max-width:100%"></td>
-        <td><input type="text" name="ghps_repos[<?php echo esc_attr($index); ?>][slug]" value="<?php echo esc_attr($repo['slug']); ?>" placeholder="napr. nox-art-festival" style="width:160px;max-width:100%"></td>
-        <td style="text-align:center"><input type="checkbox" name="ghps_repos[<?php echo esc_attr($index); ?>][activate]" <?php checked(!empty($repo['activate'])); ?>></td>
+    <tbody class="ghps-repo<?php echo $editing ? ' is-editing is-new' : ''; ?>">
+    <tr class="ghps-view">
+        <td class="ghps-name"><?php echo $repo['repo'] !== '' ? esc_html($repo['repo']) : '<span class="description">Nový repozitár</span>'; ?></td>
         <td>
-            <?php if (!empty($repo['id']) && !empty($repo['last_sync'])): ?>
+            <?php if ($has_sync && !empty($repo['last_version'])): ?>
+                <strong>v<?php echo esc_html($repo['last_version']); ?></strong>
+            <?php else: ?>
+                <span class="description">–</span>
+            <?php endif; ?>
+        </td>
+        <td>
+            <?php if ($has_sync): ?>
                 <div>
                     <?php echo $repo['last_result'] === 'ok' ? '✅' : '⚠️'; ?>
                     <?php echo esc_html($repo['last_sync']); ?>
-                    <?php if (!empty($repo['last_version'])): ?><strong>v<?php echo esc_html($repo['last_version']); ?></strong><?php endif; ?>
                 </div>
-                <?php if (!empty($repo['last_message'])): ?>
-                    <div style="max-width:320px;color:<?php echo $repo['last_result'] === 'ok' ? '#555' : '#a00'; ?>"><?php echo esc_html($repo['last_message']); ?></div>
+                <?php if (!empty($repo['last_message']) && $repo['last_result'] !== 'ok'): ?>
+                    <div style="max-width:420px;color:#a00"><?php echo esc_html($repo['last_message']); ?></div>
+                <?php elseif (!empty($repo['last_message']) && $repo['last_message'] !== 'Nainštalované.'): ?>
+                    <div style="max-width:420px;color:#555"><?php echo esc_html($repo['last_message']); ?></div>
                 <?php endif; ?>
             <?php else: ?>
                 <span class="description">zatiaľ nesynchronizované</span>
             <?php endif; ?>
         </td>
-        <td>
-            <input type="hidden" name="ghps_repos[<?php echo esc_attr($index); ?>][id]" value="<?php echo esc_attr($repo['id']); ?>">
+        <td class="ghps-actions">
             <?php if (!empty($repo['id'])): ?>
-                <a class="button" href="<?php echo esc_url($sync_admin_url); ?>" title="Synchronizovať teraz" aria-label="Synchronizovať teraz"><span class="dashicons dashicons-update" style="margin-top:4px"></span></a>
+                <a class="button" href="<?php echo esc_url($sync_admin_url); ?>" title="Synchronizovať teraz" aria-label="Synchronizovať teraz"><span class="dashicons dashicons-update"></span></a>
             <?php endif; ?>
-            <a href="#" class="button ghps-remove-row" title="Odstrániť" aria-label="Odstrániť"><span class="dashicons dashicons-trash" style="margin-top:4px"></span></a>
+            <button type="button" class="button ghps-edit-row"<?php echo $editing ? ' hidden' : ''; ?>><span class="dashicons dashicons-edit"></span> Upraviť</button>
         </td>
     </tr>
+    <tr class="ghps-edit"<?php echo $editing ? '' : ' hidden'; ?>>
+        <td colspan="4">
+            <div class="ghps-fields">
+                <div>
+                    <label for="<?php echo esc_attr($fid); ?>repo">Repozitár (owner/repo)</label>
+                    <input type="text" id="<?php echo esc_attr($fid); ?>repo" name="<?php echo esc_attr($n); ?>[repo]" value="<?php echo esc_attr($repo['repo']); ?>" placeholder="owner/repo">
+                </div>
+                <div>
+                    <label for="<?php echo esc_attr($fid); ?>branch">Vetva</label>
+                    <input type="text" id="<?php echo esc_attr($fid); ?>branch" name="<?php echo esc_attr($n); ?>[branch]" value="<?php echo esc_attr($repo['branch'] ?: 'main'); ?>" placeholder="main">
+                </div>
+                <div>
+                    <label for="<?php echo esc_attr($fid); ?>path">Cesta k pluginu v repe</label>
+                    <input type="text" id="<?php echo esc_attr($fid); ?>path" name="<?php echo esc_attr($n); ?>[path]" value="<?php echo esc_attr($repo['path'] ?? ''); ?>" placeholder="(prázdne = koreň repa)">
+                </div>
+                <div>
+                    <label for="<?php echo esc_attr($fid); ?>slug">Cieľový priečinok (slug)</label>
+                    <input type="text" id="<?php echo esc_attr($fid); ?>slug" name="<?php echo esc_attr($n); ?>[slug]" value="<?php echo esc_attr($repo['slug']); ?>" placeholder="napr. nox-art-festival">
+                </div>
+                <div>
+                    <label><input type="checkbox" name="<?php echo esc_attr($n); ?>[activate]" <?php checked(!empty($repo['activate'])); ?>> Auto-aktivovať</label>
+                    <span class="description">po prvej inštalácii plugin rovno zapne</span>
+                </div>
+            </div>
+            <input type="hidden" name="<?php echo esc_attr($n); ?>[id]" value="<?php echo esc_attr($repo['id']); ?>">
+            <div class="ghps-edit-buttons">
+                <button type="submit" class="button button-primary">Uložiť</button>
+                <button type="button" class="button ghps-cancel-row">Zrušiť</button>
+                <button type="button" class="button ghps-remove-row"><span class="dashicons dashicons-trash" style="margin-top:4px"></span> Odstrániť</button>
+            </div>
+        </td>
+    </tr>
+    </tbody>
     <?php
 }
