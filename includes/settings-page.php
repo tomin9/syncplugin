@@ -192,7 +192,6 @@ function ghps_render_settings_page() {
         #ghps-repo-table .ghps-fields label { display: block; font-weight: 600; margin-bottom: 4px; }
         #ghps-repo-table .ghps-fields input[type=text] { width: 100%; }
         #ghps-repo-table .ghps-edit-buttons { margin-top: 14px; display: flex; gap: 8px; align-items: center; }
-        #ghps-repo-table .ghps-edit-buttons .ghps-remove-row { margin-left: auto; color: #b32d2e; border-color: #b32d2e; }
     </style>
     <script>
     (function(){
@@ -206,6 +205,8 @@ function ghps_render_settings_page() {
             group.querySelector('tr.ghps-edit').hidden = !on;
             var b = group.querySelector('.ghps-edit-row');
             if (b) b.hidden = on;
+            var r = group.querySelector('.ghps-remove-row');
+            if (r) r.hidden = !on;
         }
 
         // Pôvodné hodnoty polí – „Zrušiť“ ich vráti späť.
@@ -318,6 +319,7 @@ function ghps_render_repo_row($repo, $index, $editing = false) {
                 <a class="button" href="<?php echo esc_url($sync_admin_url); ?>" title="Synchronizovať teraz" aria-label="Synchronizovať teraz"><span class="dashicons dashicons-update"></span></a>
             <?php endif; ?>
             <button type="button" class="button ghps-edit-row" title="Upraviť" aria-label="Upraviť"<?php echo $editing ? ' hidden' : ''; ?>><span class="dashicons dashicons-edit"></span></button>
+            <button type="button" class="button ghps-remove-row" title="Odstrániť" aria-label="Odstrániť"<?php echo $editing ? '' : ' hidden'; ?>><span class="dashicons dashicons-trash"></span></button>
         </td>
     </tr>
     <tr class="ghps-edit"<?php echo $editing ? '' : ' hidden'; ?>>
@@ -348,7 +350,6 @@ function ghps_render_repo_row($repo, $index, $editing = false) {
             <div class="ghps-edit-buttons">
                 <button type="submit" class="button button-primary">Uložiť</button>
                 <button type="button" class="button ghps-cancel-row">Zrušiť</button>
-                <button type="button" class="button ghps-remove-row"><span class="dashicons dashicons-trash" style="margin-top:4px"></span> Odstrániť</button>
             </div>
         </td>
     </tr>
