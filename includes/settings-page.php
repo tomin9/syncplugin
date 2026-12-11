@@ -200,7 +200,7 @@ function ghps_render_settings_page() {
         #ghps-repo-table .ghps-f-check { flex: 0 0 auto; height: 30px; display: flex; align-items: center; }
         #ghps-repo-table .ghps-f-check label { font-size: 13px; color: #1d2327; white-space: nowrap; }
         #ghps-repo-table .ghps-f-check input { margin: 0 4px 0 0; }
-        #ghps-repo-table .ghps-edit-buttons { flex: 0 0 auto; display: flex; gap: 6px; margin-left: auto; }
+        #ghps-repo-table .ghps-edit-buttons { flex: 0 0 100%; display: flex; gap: 6px; margin-top: 2px; }
         #ghps-repo-table .ghps-edit-buttons .button { min-height: 30px; height: 30px; line-height: 28px; }
     </style>
     <script>
